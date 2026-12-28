@@ -59,3 +59,9 @@ picture; moves that need a posable body, such as hat wobble, have no effect.
 - `web/js/parser.js`: English to commands. Tests: `npm test`
 - `web/js/dancers.js`: costumes, moves and drawing; add dancers to `DANCERS`
 - `web/js/stage.js`, `music.js`, `mic.js`, `app.js`: windows, sound, microphone, wiring
+
+## License
+
+MIT; see `LICENSE`. It covers this project's own code and artwork, not the font
+(SIL Open Font License) or anything belonging to the show, including its names,
+characters and dialogue.

@@ -1,1 +1,1 @@
-{"name":"celeryman","private":true,"type":"module","scripts":{"start":"python3 server.py","test":"node --test test/*.test.mjs"}}
+{"name":"celeryman","private":true,"license":"MIT","type":"module","scripts":{"start":"python3 server.py","test":"node --test test/*.test.mjs"}}
