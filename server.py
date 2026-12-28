@@ -7,6 +7,7 @@ import argparse
 import ctypes
 import ctypes.util
 import hashlib
+import importlib.util
 import io
 import json
 import re
@@ -294,31 +295,46 @@ class Server(ThreadingHTTPServer):
             super().handle_error(request, client_address)
 
 
-def open_window(url):
-    """Open the app in its own window. Returns the process, or None if it
-    fell back to a tab in the default browser.
-
-    Browsers stay silent until the user clicks, which would mute the greeting.
-    Chrome can waive that, but only in a process with a separate profile.
-    """
+def windows(url):
+    """Ways to show the app in a window of its own, best first."""
+    try:
+        own = importlib.util.find_spec("PySide6.QtWebEngineWidgets")
+    except ImportError:
+        own = None
+    if own:
+        yield [sys.executable, str(ROOT / "window.py"), url]
+    # Browsers stay silent until the user clicks, which would mute the opening
+    # question. Chrome can waive that, but only with a separate profile.
     for name in ("google-chrome", "chromium", "brave-browser"):
         if path := shutil.which(name):
             PROFILE.mkdir(parents=True, exist_ok=True)
-            return subprocess.Popen(
-                [path, f"--app={url}", f"--user-data-dir={PROFILE}",
-                 "--autoplay-policy=no-user-gesture-required",
-                 "--no-first-run", "--no-default-browser-check",
-                 "--start-fullscreen"],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            )
+            yield [path, f"--app={url}", f"--user-data-dir={PROFILE}",
+                   "--autoplay-policy=no-user-gesture-required",
+                   "--no-first-run", "--no-default-browser-check", "--start-fullscreen"]
+
+
+def show(url):
+    """Show the app until its window is closed."""
+    for command in windows(url):
+        started = time.monotonic()
+        window = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            code = window.wait()
+        except KeyboardInterrupt:
+            window.terminate()
+            window.wait(5)
+            raise
+        if code == 0 or time.monotonic() - started > 10:
+            return
+        print(f"{Path(command[0]).name} could not open a window; trying another way")
     webbrowser.open(url)
-    return None
+    threading.Event().wait()
 
 
 def main():
     ap = argparse.ArgumentParser(description="Celery Man")
     ap.add_argument("--port", type=int, default=4333)
-    ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--no-window", action="store_true", help="only run the server")
     args = ap.parse_args()
     CUSTOM.mkdir(exist_ok=True)
     Handler.voice = make_voice()
@@ -336,16 +352,13 @@ def main():
         warm = threading.Timer(3, Handler.voice.prepare)
         warm.daemon = True
         warm.start()
-    window = None if args.no_browser else open_window(url)
     try:
-        if window:
-            window.wait()  # closing the window quits the program
-        else:
+        if args.no_window:
             threading.Event().wait()
+        else:
+            show(url)
     except KeyboardInterrupt:
         print()
-        if window:
-            window.terminate()
 
 
 if __name__ == "__main__":

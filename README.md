@@ -6,12 +6,13 @@ Everything runs on this machine; no speech or video leaves it.
 
     ./setup.sh     # once: installs the voice and speech recognition (needs python3-venv, git, cmake, g++, curl)
     ln -s "$PWD/celeryman" ~/.local/bin/celeryman   # once: makes the command available
-    celeryman      # starts it; --port and --no-browser are optional
+    celeryman      # starts it; --port and --no-window are optional
 
-It opens full screen in its own Chrome or Chromium window (F11 leaves full
-screen, **Quit** closes it), with its profile in
-`~/.local/share/celeryman`. Closing the window quits the program. Without either
-browser it opens in the default one, which may mute the greeting.
+It opens full screen in a window of its own (F11 leaves full screen, **Quit**
+closes it), and closing the window quits the program. No browser is needed. If
+the window can't open, it tries Chrome, Chromium or Brave, then the default
+browser, which may mute the opening question. Its data is kept in
+`~/.local/share/celeryman`.
 
 It first asks your name, and uses it from then on. Type into the terminal, or
 click **Mic off** to go hands-free. "Computer" and "please" are optional. The
@@ -25,6 +26,15 @@ the system's robotic `libespeak-ng`. To try another, change `CAST` in
 
 This is a fan project, not affiliated with the show or Adult Swim. The terminal
 font is Jersey 10, under the license in `web/fonts/OFL.txt`.
+
+## Requirements
+
+- Linux with a desktop, on a 64-bit Intel or AMD computer. Tested on Debian 13
+  with Python 3.13. No GPU is needed.
+- About 2 GB of free disk space, 4 GB of memory (8 GB is comfortable) and at
+  least 2 processor cores. A microphone is optional.
+- For setup: python3-venv, git, cmake, g++, curl and an internet connection.
+  After that it works offline.
 
 ## Things to say
 
@@ -56,6 +66,7 @@ picture; moves that need a posable body, such as hat wobble, have no effect.
 ## Code
 
 - `server.py`: static files, voice, hearing, printouts (127.0.0.1 only)
+- `window.py`: the window, using Qt (PySide6)
 - `web/js/parser.js`: English to commands. Tests: `npm test`
 - `web/js/dancers.js`: costumes, moves and drawing; add dancers to `DANCERS`
 - `web/js/stage.js`, `music.js`, `mic.js`, `app.js`: windows, sound, microphone, wiring

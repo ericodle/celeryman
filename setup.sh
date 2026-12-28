@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Installs the computer's voice (Kokoro) and speech recognition (whisper.cpp)
-# into vendor/. Without them: a more robotic voice, and no microphone.
+# Installs the computer's voice (Kokoro), speech recognition (whisper.cpp) and
+# the program's window (Qt) into vendor/. Without them: a more robotic voice, no
+# microphone, and a browser for the window.
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p vendor
@@ -33,4 +34,4 @@ mkdir -p vendor/kokoro
 KOKORO=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
 fetch vendor/kokoro/kokoro-v1.0.onnx 7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5 "$KOKORO/kokoro-v1.0.onnx"
 fetch vendor/kokoro/voices-v1.0.bin bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d "$KOKORO/voices-v1.0.bin"
-echo "Voice and speech recognition ready."
+echo "Voice, speech recognition and window ready."
