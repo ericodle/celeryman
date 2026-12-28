@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinco Identity Generator 2.5</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="desktop">
+  <div id="windows"></div>
+  <form id="terminal" class="win panel" autocomplete="off">
+    <header class="bar"><i class="menu"></i><span class="name">COMPUTER</span><i class="down"></i><i class="up"></i></header>
+    <div id="line">
+      <p id="reply" aria-live="polite"></p>
+      <input id="say" aria-label="Tell the computer what to do" spellcheck="false">
+    </div>
+    <div class="tools"><output id="hint"></output></div>
+    <div class="tools">
+      <button type="button" id="mic" data-state="off">Mic off</button>
+      <button type="button" id="full">Full screen</button>
+      <button type="button" id="quit">Quit</button>
+    </div>
+  </form>
+  <div id="printout" hidden title="Click to dismiss"></div>
+  <div id="scanlines"></div>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+vendor/
+printouts/
+web/custom/*
+__pycache__/
+node_modules/

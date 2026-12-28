@@ -1,0 +1,77 @@
+/* Measured from the sketch: a 1280x720 teal desktop, scaled to fit the window. */
+@font-face { font-family: "Jersey 10"; src: url(fonts/Jersey10-Regular.ttf); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #02b5cf; }
+#desktop { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; background: #02b5cf; overflow: hidden;
+  color: #2b2b2b; font: 17px/1.2 "Liberation Sans", Arial, Helvetica, sans-serif; letter-spacing: .5px; }
+#desktop.asking { background: #0099b4; }
+#desktop.calling #windows { filter: sepia(1) saturate(1.6) brightness(.85); }
+#scanlines { position: absolute; inset: 0; z-index: 99999; pointer-events: none;
+  background: repeating-linear-gradient(rgb(0 40 60 / .09) 0 2px, rgb(255 255 255 / .05) 2px 4px); }
+
+.win { position: absolute; display: flex; flex-direction: column; background: #ececec; border: 1.5px solid #3a3a3a;
+  outline: 3px solid #f6f6f6; outline-offset: -5px; padding: 5px; box-shadow: 0 0 9px rgb(255 255 255 / .75); }
+.win.close { background: #fbf8dc; border-color: #8a8434; outline-color: #fffce6; }
+.bar { display: flex; height: 31px; flex: none; border-bottom: 1.5px solid #3a3a3a; cursor: move; touch-action: none; user-select: none; background: #f4f4f4; }
+.bar .name { flex: 1; min-width: 0; padding: 7px 12px; overflow: hidden; white-space: nowrap; font-size: 16px; }
+.win.close .name { background: #0a1fb0; box-shadow: inset 0 0 6px #2a48e8; }
+.bar i { width: 30px; flex: none; border-left: 1.5px solid #3a3a3a; display: grid; place-items: center; }
+.bar i.menu { border: 0; border-right: 1.5px solid #3a3a3a; }
+.bar i.menu::before { content: ""; width: 18px; height: 5px; border: 1.5px solid #3a3a3a; }
+.bar i.down::before, .bar i.up::before { content: ""; border: 5px solid transparent; border-top-color: #2b2b2b; margin-top: 5px; }
+.bar i.up::before { border-top-color: transparent; border-bottom-color: #2b2b2b; margin: 0 0 5px; }
+.bar button { flex: none; width: 25%; max-width: 104px; font: 700 14px Arial, sans-serif; letter-spacing: .5px; color: #555; background: #ececec; border: 0; border-left: 1.5px solid #3a3a3a; cursor: pointer; }
+.label { flex: none; height: 31px; padding: 6px 10px; background: #f6f6f6; border-bottom: 1.5px solid #8a8a8a; overflow: hidden; white-space: nowrap; }
+.foot { flex: none; height: 28px; margin-top: auto; background: #f1f1ea; border-top: 1.5px solid #8a8434; }
+.body { flex: 1; min-height: 0; display: grid; place-items: center; }
+.win canvas, .float canvas { display: block; }
+.float { position: absolute; cursor: move; touch-action: none; }
+button:focus-visible { outline: 3px solid #0a1fb0; outline-offset: 1px; }
+
+.dialog .body { display: block; place-items: normal; padding: 0 44px; text-align: center; font-size: 21px; letter-spacing: 1px; }
+.dialog .head { display: block; margin: 0 -44px 6px; }
+.dialog h1 { margin: 4px 0 18px; font-size: 30px; font-weight: 400; letter-spacing: 1px; }
+.dialog p { margin: 22px 0 0; }
+.progress { height: 52px; background: #f7f7f7; border: 1.5px solid; border-color: #777 #fff #fff #777; }
+.dialog .gap { height: 46px; }
+.progress div { height: 100%; width: 0; background: #0a1fb0; box-shadow: inset 0 0 8px #2a48e8; }
+.dialog .option { padding: 14px; margin-top: 24px; background: #f7f7f7; border: 1.5px solid #3a3a3a; }
+
+.big { background: #c9c9c9; }
+.big .body { display: block; place-items: normal; background: #000; color: #fff; padding: 18px 40px; font: 32px/1.35 "Jersey 10", monospace; letter-spacing: .5px; white-space: pre-line; }
+.big .foot { background: #c4c4c4; text-align: right; padding: 5px 8px; border-color: #3a3a3a; font-size: 16px; }
+
+#terminal { left: 80px; top: 534px; width: 480px; height: 158px; z-index: 90000; background: #d4d4d4; }
+#terminal .bar { height: 22px; }
+#terminal .bar .name { padding: 4px 8px; font-size: 11px; }
+#terminal .bar i { width: 20px; } #terminal .bar i.menu::before { width: 12px; height: 4px; }
+#line { position: relative; flex: 1; background: #000; overflow: hidden; }
+#reply, #say { position: absolute; inset: 0; margin: 0; padding: 0 18px 0 28px; font: 34px/58px "Jersey 10", monospace; letter-spacing: .5px; color: #fff; }
+#reply { pointer-events: none; white-space: nowrap; display: flex; justify-content: flex-start; }
+#reply.long { justify-content: flex-end; }
+.cursor::after { content: ""; display: inline-block; width: 15px; height: 34px; margin: 12px 0 0 2px; background: #fff; flex: none; animation: blink 1s steps(1) infinite; }
+.big .cursor::after { height: 28px; margin: 0 0 -5px 3px; }
+@keyframes blink { 50% { opacity: 0; } }
+#say { width: 100%; background: none; border: 0; outline: 0; caret-color: #fff; }
+.tools { flex: none; min-height: 25px; display: flex; gap: 6px; align-items: center; padding: 0 6px; border-top: 1px solid #777; }
+#hint { flex: 1; background: #f4f4f4; border: 1px solid #777; font-size: 16px; height: 27px; line-height: 25px; padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tools button { font: 12px Arial, sans-serif; letter-spacing: .3px; color: #2b2b2b; height: 19px; padding: 0 9px; background: #ececec; border: 1px solid #555; cursor: pointer; }
+@media (display-mode: fullscreen) { #full { display: none; } }
+#mic[data-state=listening] { background: #0a1fb0; color: #fff; }
+#mic[data-state=hearing] { background: #ffe14d; }
+#mic[data-state=thinking] { background: #9fe3ee; }
+
+.call .body { display: block; place-items: normal; padding: 10px; text-align: center; background: #ececec; }
+.call .number { background: #3b0a10; color: #ff3b4d; font: 34px/44px "Jersey 10", monospace; letter-spacing: 3px; }
+.call .who { margin-top: 10px; background: #c9106f; color: #fff; font: 46px/1 "Jersey 10", monospace; letter-spacing: 6px; padding: 14px 0 12px; }
+.call svg { display: block; margin: 0 auto 6px; }
+.blank { display: grid; place-content: center; text-align: center; width: 100%; height: 100%; background: #ececec; font-size: 20px; }
+
+#end { position: absolute; inset: 0; z-index: 100000; background: #000; color: #777; display: grid; place-items: center; }
+#printout { position: absolute; left: 470px; bottom: 0; width: 340px; z-index: 95000; background: #fdfdfb; box-shadow: 0 0 14px rgb(0 0 0 / .45); cursor: pointer; }
+#printout canvas { display: block; width: 100%; }
+#printout p { margin: 0; padding: 0 12px 10px; font-size: 13px; text-align: center; overflow-wrap: anywhere; }
+#printout.away { transform: translateY(105%); transition: transform .6s ease-in; }
+#printout.out { animation: feed 2.6s steps(22); }
+@keyframes feed { from { transform: translateY(100%); } }
