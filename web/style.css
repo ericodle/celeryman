@@ -67,7 +67,6 @@ button:focus-visible { outline: 3px solid #0a1fb0; outline-offset: 1px; }
 .call .number { background: #3b0a10; color: #ff3b4d; font: 34px/44px "Jersey 10", monospace; letter-spacing: 3px; }
 .call .who { margin-top: 10px; background: #c9106f; color: #fff; font: 46px/1 "Jersey 10", monospace; letter-spacing: 6px; padding: 14px 0 12px; }
 .call svg { display: block; margin: 0 auto 6px; }
-.blank { display: grid; place-content: center; text-align: center; width: 100%; height: 100%; background: #ececec; font-size: 20px; }
 
 #end { position: absolute; inset: 0; z-index: 100000; background: #000; color: #777; display: grid; place-items: center; }
 #printout { position: absolute; left: 470px; bottom: 0; width: 340px; z-index: 95000; background: #fdfdfb; box-shadow: 0 0 14px rgb(0 0 0 / .45); cursor: pointer; }

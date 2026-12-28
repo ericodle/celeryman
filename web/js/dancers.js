@@ -125,6 +125,20 @@ export const EXTRAS = {
   },
 };
 
+// The picture that never finishes loading: Tayne without his shirt, cut off at
+// the waist. Nothing below that line is part of the image.
+export function unfinishedPortrait(width, height) {
+  const c = document.createElement('canvas'), scale = height / 473, floor = height - 20;
+  const waist = Math.round(floor - 182 * scale);
+  c.width = width; c.height = waist; // the canvas itself ends here
+  const g = c.getContext('2d');
+  g.fillStyle = '#ececec'; g.fillRect(0, 0, width, waist);
+  g.translate(width / 2, floor); g.scale(scale, scale);
+  const def = { ...DANCERS.tayne, torso: 'bare', suit: HE.skin, cuff: HE.skin };
+  drawDancer(g, def, { ...rest(), head: -0.1, smile: 0.6, left: [0.8, -1.75], right: [0.8, -1.75] }, 0);
+  return c;
+}
+
 const pick = (list) => list[floor(Math.random() * list.length)];
 
 export function inventDancer(taken) {
@@ -225,6 +239,11 @@ const HATS = {
 
 const TORSOS = {
   plain() {},
+  bare(g, d) {
+    for (const k of [-1, 1]) shape(g, null, () => { g.moveTo(k * 4, -72); g.quadraticCurveTo(k * 24, -62, k * 35, -84); }, 3.5);
+    for (const [x, y] of [[-8, -96], [5, -99], [-2, -89], [9, -88], [-11, -84], [1, -80]]) shape(g, null, () => { g.moveTo(x, y); g.quadraticCurveTo(x + 5, y + 2, x + 2, y + 7); g.strokeStyle = d.hair; }, 2);
+    shape(g, null, () => { g.moveTo(-17, -124); g.quadraticCurveTo(0, -84, 17, -124); g.strokeStyle = '#f0c030'; }, 4.5);
+  },
   tank(g, d) {
     shape(g, d.skin, () => { g.moveTo(-20, -129); g.quadraticCurveTo(0, -78, 20, -129); g.closePath(); }, 4);
     for (const k of [-1, 1]) shape(g, d.skin, () => { g.moveTo(k * 46, -114); g.quadraticCurveTo(k * 27, -100, k * 39, -78); g.closePath(); }, 0);

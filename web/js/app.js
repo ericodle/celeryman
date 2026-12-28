@@ -1,5 +1,5 @@
 import { parse, BUILT_IN_NAMES } from './parser.js';
-import { inventDancer } from './dancers.js';
+import { inventDancer, unfinishedPortrait } from './dancers.js';
 import { Stage, MAX_ON_STAGE, CLOSE_COLORS } from './stage.js';
 import { Music, clock } from './music.js';
 import { Mic } from './mic.js';
@@ -146,13 +146,12 @@ function nude() {
     topic: 'nude',
     yes: () => {
       clearAsk();
-      const { win, body } = stage.window({ x: 452, y: 17, w: 375, h: 640, title: focus ? nameOf(focus) : 'Tayne', style: 'tall' });
+      const { win, body } = stage.window({ x: 512, y: 17, w: 375, h: 640, title: 'Tayne', style: 'tall' });
       win.classList.add('extra');
-      add(body, 'div', { className: 'blank', innerHTML: 'NOT SUITABLE<br>FOR WORK' });
-      setTimeout(() => {
+      reveal(win, body).then(() => {
         if (win.isConnected) emergency();
         else if (step === -1) { step = lineAt('beta'); showHint(); }
-      }, 6000);
+      });
       return 'Okay.';
     },
     no: () => { clearAsk(); step = lineAt('nude'); return 'Okay.'; },
@@ -160,10 +159,24 @@ function nude() {
   return { show: '', say: 'This is not suitable for work. Are you sure?' };
 }
 
+// Loads the picture a strip at a time, like a slow modem, down to the waist.
+async function reveal(win, body) {
+  const c = add(body, 'canvas', { width: 365, height: 566 }), g = c.getContext('2d');
+  const picture = unfinishedPortrait(c.width, c.height), label = win.querySelector('.label');
+  g.fillStyle = '#fafafa'; g.fillRect(0, 0, c.width, c.height);
+  const strip = 8;
+  for (let y = 0; y < picture.height && win.isConnected; y += strip) {
+    const h = Math.min(strip, picture.height - y);
+    g.drawImage(picture, 0, y, c.width, h, 0, y, c.width, h);
+    label.textContent = `Loading image... ${Math.round(((y + h) / c.height) * 100)}%`;
+    await wait(130 + Math.random() * 110);
+  }
+}
+
 function emergency() {
   desktop.classList.add('calling');
   const win = Object.assign(document.createElement('section'), { className: 'win call' });
-  Object.assign(win.style, { left: '535px', top: '170px', width: '210px', height: '316px', zIndex: 89000 });
+  Object.assign(win.style, { left: '595px', top: '376px', width: '210px', height: '316px', zIndex: 89000 });
   win.innerHTML = `<header class="bar"><i class="menu"></i><span class="name" style="background:#0a1fb0"></span><i class="down"></i></header>
     <div class="label" style="font-size:14px">INCOMING CALL</div>
     <div class="body"><div class="number">EMERGENCY</div><div class="who"><svg width="80" height="80" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>WIFE</div></div>`;
