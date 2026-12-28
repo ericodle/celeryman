@@ -64,11 +64,28 @@ export class Stage {
       if (e.target.closest('button')) return;
       const k = this.desktop.getBoundingClientRect().width / 1280;
       const dx = e.clientX / k - win.offsetLeft, dy = e.clientY / k - win.offsetTop;
-      const move = (m) => { win.style.left = `${m.clientX / k - dx}px`; win.style.top = `${Math.max(-10, m.clientY / k - dy)}px`; };
+      let last = [win.offsetLeft, win.offsetTop];
+      const move = (m) => {
+        const x = m.clientX / k - dx, y = Math.max(-10, m.clientY / k - dy);
+        if (Math.hypot(x - last[0], y - last[1]) > 22) { this.trail(win); last = [x, y]; }
+        win.style.left = `${x}px`; win.style.top = `${y}px`;
+      };
       handle.setPointerCapture(e.pointerId);
       handle.addEventListener('pointermove', move);
       handle.addEventListener('pointerup', () => handle.removeEventListener('pointermove', move), { once: true });
     });
+  }
+
+  // A dragged window leaves copies of itself behind for a moment.
+  trail(win) {
+    const ghosts = this.area.getElementsByClassName('ghost');
+    if (ghosts.length >= 14) ghosts[0].remove();
+    const ghost = win.cloneNode(true);
+    ghost.classList.remove('extra'); ghost.classList.add('ghost'); ghost.inert = true;
+    const from = win.querySelectorAll('canvas');
+    ghost.querySelectorAll('canvas').forEach((c, i) => c.getContext('2d').drawImage(from[i], 0, 0));
+    win.before(ghost); // same level, earlier in the page: just beneath the window
+    setTimeout(() => ghost.remove(), 450);
   }
 
   // One picture of a dancer inside a window. kind: full, wide, close or float.
@@ -184,7 +201,7 @@ export class Stage {
   // Footage already dances, so only the added moves are applied to it.
   footage(g, video, pose) {
     if (!video.videoWidth) return;
-    video.playbackRate = Math.min(4, (clock.bpm / 116) * (this.dimension ? 1.35 : 1));
+    video.playbackRate = Math.min(4, (clock.bpm / 117) * (this.dimension ? 1.35 : 1));
     if (clock.frozen !== video.paused) clock.frozen ? video.pause() : video.play().catch(() => {});
     const h = 430, w = (h * video.videoWidth) / video.videoHeight;
     g.translate(0, -pose.jump); g.rotate(pose.roll); g.scale(pose.turn || 0.01, 1);

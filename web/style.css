@@ -69,9 +69,12 @@ button:focus-visible { outline: 3px solid #0a1fb0; outline-offset: 1px; }
 .call svg { display: block; margin: 0 auto 6px; }
 
 #end { position: absolute; inset: 0; z-index: 100000; background: #000; color: #777; display: grid; place-items: center; }
-#printout { position: absolute; left: 470px; bottom: 0; width: 340px; z-index: 95000; background: #fdfdfb; box-shadow: 0 0 14px rgb(0 0 0 / .45); cursor: pointer; }
-#printout canvas { display: block; width: 100%; }
-#printout p { margin: 0; padding: 0 12px 10px; font-size: 13px; text-align: center; overflow-wrap: anywhere; }
+#printout { position: absolute; left: 600px; bottom: 0; width: 420px; z-index: 95000; cursor: pointer; }
+#printout .page { width: 340px; height: 440px; margin: 0 auto; overflow: hidden; }
+#printout canvas { display: block; width: 100%; box-shadow: inset 0 0 0 1px #bbb; }
+#printout .printer { position: relative; height: 92px; background: #ddd8c4; border: 1.5px solid #3a3a3a; border-bottom: 0; border-radius: 10px 10px 0 0; box-shadow: inset 0 3px #f6f2e2, inset 0 -26px #c6c0aa; }
+#printout .slot { position: relative; height: 16px; margin: 9px 26px 0; background: #1d1d1d; border-radius: 3px; }
+#printout .head { position: absolute; left: 0; top: 3px; width: 12%; height: 10px; background: #8d8d8d; border: 1px solid #000; transition: left .14s linear; }
+#printout p { margin: 7px 40px 0 26px; font-size: 13px; overflow-wrap: anywhere; }
+#printout .light { position: absolute; right: 18px; top: 36px; width: 9px; height: 9px; border-radius: 50%; background: #35c552; }
 #printout.away { transform: translateY(105%); transition: transform .6s ease-in; }
-#printout.out { animation: feed 2.6s steps(22); }
-@keyframes feed { from { transform: translateY(100%); } }

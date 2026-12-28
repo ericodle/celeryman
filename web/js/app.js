@@ -296,26 +296,42 @@ function command(text, spoken = false) {
 function changed() { if (!finished) music.parts = stage.layers.length; }
 stage.onClose = changed;
 
-let putAway;
+// The page comes out of a printer a line at a time, then clears itself away.
+let printing = 0;
 async function print(id, { smile, paper }) {
-  const sheet = stage.printout(id, smile);
-  const blob = await new Promise((r) => sheet.toBlob(r, 'image/png'));
-  const slip = $('#printout');
-  clearTimeout(putAway);
-  slip.replaceChildren(sheet, Object.assign(document.createElement('p'), { textContent: 'Saving...' }));
-  slip.hidden = false; slip.classList.remove('out', 'away'); void slip.offsetWidth; slip.classList.add('out');
+  const sheet = stage.printout(id, smile), slip = $('#printout'), mine = ++printing;
+  const note = slip.querySelector('p'), head = slip.querySelector('.head');
+  const current = () => printing === mine && !slip.hidden;
+  slip.querySelector('.page').replaceChildren(sheet);
+  sheet.style.transform = 'translateY(100%)';
+  note.textContent = 'Printing...'; slip.classList.remove('away'); slip.hidden = false;
+  const saved = save(sheet, id, smile, paper);
+  const lines = 26, pass = 150;
+  for (let i = 1; i <= lines && current(); i++) {
+    head.style.left = i % 2 ? '88%' : '0%';
+    music.printerPass(pass / 1000);
+    await wait(pass);
+    sheet.style.transform = `translateY(${100 - (i / lines) * 100}%)`;
+  }
+  const message = await saved;
+  if (!current()) return;
+  note.textContent = message;
+  await wait(4500);
+  if (!current()) return;
+  slip.classList.add('away');
+  await wait(700);
+  if (current()) slip.hidden = true;
+}
+
+async function save(sheet, id, smile, paper) {
   try {
+    const blob = await new Promise((r) => sheet.toBlob(r, 'image/png'));
     const name = `${nameOf(id)}${smile ? ' smiling' : ''}`;
     const res = await fetch(`/api/print?name=${encodeURIComponent(name)}&paper=${paper ? 1 : 0}`, { method: 'POST', body: blob });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
-    slip.lastChild.textContent = `Saved to ${data.file.split('/').slice(-2).join('/')}${paper ? (data.paper ? ', sent to printer' : ', no printer available') : ''}`;
-  } catch (e) { slip.lastChild.textContent = `Could not save: ${e.message}`; }
-  // Long enough to feed out and be admired, then it slides away.
-  putAway = setTimeout(() => {
-    slip.classList.replace('out', 'away');
-    putAway = setTimeout(() => { slip.hidden = true; }, 700);
-  }, 6500);
+    return `Saved to ${data.file.split('/').slice(-2).join('/')}${paper ? (data.paper ? ', sent to printer' : ', no printer available') : ''}`;
+  } catch (e) { return `Could not save: ${e.message}`; }
 }
 
 // ---- Voice and terminal ----
