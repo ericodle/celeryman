@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parse } from '../web/js/parser.js';
+import { correct, parse } from '../web/js/parser.js';
+import { SCRIPT } from '../web/js/script.js';
 
 const brief = (text) =>
   parse(text).actions.map((a) =>
@@ -47,6 +48,33 @@ const cases = {
 for (const [text, expected] of Object.entries(cases)) {
   test(text, () => assert.deepEqual(brief(text), expected));
 }
+
+const typos = {
+  'give me a printot of oyster smiling': ['print:oyster:smiling'],
+  'ad oyster': ['add:oyster'],
+  'any nwe sequences': ['beta'],
+  'laod up celry man': ['load:celeryman'],
+  'remvoe oyster': ['remove:oyster'],
+  'asdf': [],
+};
+for (const [text, expected] of Object.entries(typos)) {
+  test(`typo: ${text}`, () => assert.deepEqual(brief(text), expected));
+}
+
+test('real words are not "corrected"', () => {
+  for (const word of ['dad', 'remote', 'late', 'point', 'shower', 'oyster', 'dinner']) assert.equal(correct(word), word);
+});
+
+test('names that resemble commands are still names', () => {
+  for (const name of ['Clea', 'Cleary', 'Prin']) assert.deepEqual(parse(name, undefined, false).actions, []);
+});
+
+test('suggestions are finished sentences that the computer understands', () => {
+  for (const [id, line] of SCRIPT) {
+    assert.match(line, /^[A-Z].*[^.?!][.?]$/);
+    if (id !== 'beta yes' && id !== 'call') assert.ok(parse(line).actions.length, line);
+  }
+});
 
 test('generated names are recognized', () => {
   const names = { b1: ['Glorvane'] };

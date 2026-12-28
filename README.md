@@ -14,10 +14,11 @@ the window can't open, it tries Chrome, Chromium or Brave, then the default
 browser, which may mute the opening question. Its data is kept in
 `~/.local/share/celeryman`.
 
-It first asks your name, and uses it from then on. Type into the terminal, or
-click **Mic off** to go hands-free. "Computer" and "please" are optional. The
-line under the terminal suggests what to say next. Windows can be dragged and
-closed.
+It first asks your name, and uses it from then on. The line under the terminal
+suggests what to say next. Type it exactly as shown, including capitals and
+punctuation, or click **Mic off** to speak instead. Speech is more relaxed: you
+can use your own words, and ask for things that are not suggested. Windows can
+be dragged and closed.
 
 The interface is modeled on the sketch's Cinco Identity Generator 2.5. The voice
 blends Kokoro's stock "Onyx" and "Michael"; without it the program falls back to
@@ -36,7 +37,9 @@ font is Jersey 10, under the license in `web/fonts/OFL.txt`.
 - For setup: python3-venv, git, cmake, g++, curl and an internet connection.
   After that it works offline.
 
-## Things to say
+## Things to say out loud
+
+With the microphone on:
 
 - Load up Celery Man, please / Add Oyster / Remove Oyster / Show me three Oysters
 - Could you kick up the 4d3d3d3? / Turn off the 4d3d3d3
@@ -59,7 +62,7 @@ Film yourself dancing, full body, in front of a green screen. Then:
     ffmpeg -i me.mp4 -an -vf "chromakey=0x00ff00:0.2:0.08,scale=-2:720,format=yuva420p" \
       -c:v libvpx-vp9 -b:v 2M web/custom/my-name.webm
 
-Reload and say "load up My Name". The file name is the sequence name. Crop the
+Reload and say "load up My Name" out loud. The file name is the sequence name. Crop the
 video so your feet are at the bottom edge. Spin and Flarhgunnstow move the whole
 picture; moves that need a posable body, such as hat wobble, have no effect.
 
@@ -67,6 +70,7 @@ picture; moves that need a posable body, such as hat wobble, have no effect.
 
 - `server.py`: static files, voice, hearing, printouts (127.0.0.1 only)
 - `window.py`: the window, using Qt (PySide6)
+- `web/js/script.js`: the suggested lines, in order
 - `web/js/parser.js`: English to commands. Tests: `npm test`
 - `web/js/dancers.js`: costumes, moves and drawing; add dancers to `DANCERS`
 - `web/js/stage.js`, `music.js`, `mic.js`, `app.js`: windows, sound, microphone, wiring

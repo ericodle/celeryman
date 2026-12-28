@@ -39,6 +39,31 @@ function distance(a, b) {
 
 const allowance = (n) => (n >= 12 ? 3 : n >= 8 ? 2 : n >= 5 ? 1 : 0);
 
+// Words that decide what a command does. A typo in one of these must not turn
+// the command into a different one.
+const KEYWORDS = ['computer', 'printout', 'print', 'add', 'load', 'remove', 'stop', 'sequence', 'sequences',
+  'new', 'another', 'nude', 'smile', 'smiling', 'music', 'faster', 'slower', 'bigger', 'smaller', 'freeze', 'clear', 'later', 'yes'];
+// Real words that are one letter away from a keyword.
+const LEAVE = new Set(['point', 'paint', 'late', 'layer', 'fasten', 'slowed', 'removed', 'prints', 'printed', 'smiles', 'smiled', 'printouts',
+  'dad', 'remote', 'pint', 'shower', 'sentence', 'sentences', 'commute', 'composer', 'compiler', 'latter', 'laser', 'foster', 'sailing']);
+
+const swapped = (a, b) => {
+  if (a.length !== b.length) return false;
+  const i = [...a].findIndex((c, n) => c !== b[n]);
+  return i >= 0 && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+};
+
+export function correct(text) {
+  return text.replace(/[a-z]+/gi, (word) => {
+    const w = word.toLowerCase();
+    if (w === 'ad') return 'add';
+    if (w.length < 3 || KEYWORDS.includes(w) || LEAVE.has(w)) return word;
+    return KEYWORDS.find((k) => swapped(w, k))
+      ?? KEYWORDS.find((k) => k.length >= 5 && k[0] === w[0] && distance(w, k) <= (k.length >= 8 ? 2 : 1))
+      ?? word;
+  });
+}
+
 // Finds vocabulary entries in the words, tolerating small spelling errors.
 function find(words, vocab) {
   const hits = [];
@@ -72,8 +97,8 @@ const VERBS = [
   ['load', /\b(load|show|start|open|run|play|pull up|bring up|put up|give me|get me|let me see|switch to)\b/],
 ];
 
-export function parse(text, names = BUILT_IN_NAMES) {
-  const clean = text
+export function parse(text, names = BUILT_IN_NAMES, spelling = true) {
+  const clean = (spelling ? correct(text) : text)
     .toLowerCase()
     .replace(/[’']/g, '')
     .replace(/[^a-z0-9,;.!? ]/g, ' ')
