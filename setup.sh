@@ -4,6 +4,48 @@
 # microphone, and a browser for the window.
 set -euo pipefail
 cd "$(dirname "$0")"
+
+# Check for everything setup needs before starting, and report it all at once.
+problems=() packages=()
+need() { # need COMMAND PACKAGE PURPOSE
+  command -v "$1" >/dev/null || { problems+=("$1 is missing: it $3."); packages+=("$2"); }
+}
+need git git "downloads source code"
+need cmake cmake "works out how to build the speech recognizer"
+need make make "runs the build that cmake plans"
+need g++ g++ "compiles C++ source into a program"
+need curl curl "downloads the voice and speech models"
+need python3 python3-venv "runs Celery Man"
+
+# An earlier setup keeps using the Python it was made with.
+python=python3
+[ ! -x vendor/voice-env/bin/python ] || python=vendor/voice-env/bin/python
+if command -v "$python" >/dev/null; then
+  # The versions that every package in requirements.txt accepts.
+  if ! "$python" -c 'import sys; sys.exit(not (3, 12) <= sys.version_info[:2] <= (3, 14))'; then
+    problems+=("$("$python" --version) does not fit: the packages in requirements.txt need Python 3.12, 3.13 or 3.14. See \"Dependency hell\" in README.md.")
+  fi
+  if ! "$python" -c 'import ensurepip, venv' 2>/dev/null; then
+    problems+=("python3-venv is missing: it gives this program its own set of Python packages.")
+    packages+=(python3-venv)
+  fi
+fi
+[ "$(uname -sm)" = "Linux x86_64" ] || problems+=("This computer is $(uname -sm); Celery Man is made for Linux x86_64.")
+
+if [ ${#problems[@]} -gt 0 ]; then
+  echo "Setup can't start yet. Nothing has been downloaded or changed." >&2
+  printf '  - %s\n' "${problems[@]}" >&2
+  if [ ${#packages[@]} -gt 0 ]; then
+    if command -v apt-get >/dev/null; then
+      echo "To install what is missing: sudo apt install ${packages[*]}" >&2
+    else
+      echo "Install what is missing with your package manager; names may differ: ${packages[*]}" >&2
+    fi
+  fi
+  echo "Then run ./setup.sh again." >&2
+  exit 1
+fi
+
 mkdir -p vendor
 
 WHISPER_COMMIT=96ec4d9823e9d0211944172da35f9f29134af990  # v1.9.6
