@@ -144,7 +144,9 @@ export class Stage {
   // The end of the sketch: windows pile up, faster and faster. Resolves when done.
   async finale() {
     this.clear(); this.dimension = true;
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const pace = 0.5; // lower is faster
+    let due = performance.now(); // waits count from a schedule, so slow drawing doesn't add up
+    const wait = (ms) => { due += ms * pace; return new Promise((r) => setTimeout(r, Math.max(0, due - performance.now()))); };
     const [mozza, spike] = ['mozzarell', 'spike'].map((id) => Object.assign(this.layer(id, EXTRAS[id]), { smile: true }));
     const old = Object.entries(DANCERS).map(([id, def], i) => this.layer(id, def, i * 0.5));
     for (const left of [10, 620]) for (let i = 0; i < 7; i++) {
@@ -217,8 +219,8 @@ export class Stage {
     else g.clearRect(0, 0, w, h);
     g.save();
     if (kind === 'close' || kind === 'face') { const k = (h / 310) * 1.55 * layer.scale, p = poseFor(layer.def, layer.moves, beat + layer.offset, layer.smile, energy);
-      g.translate(w / 2 - (p.hipX + Math.sin(p.lean) * 90) * k * 0.7, h * 0.8 + (280 - p.hipY * 0.85 + p.jump * 0.7) * k); g.scale(k, k); }
-    else { const k = Math.min(w / 285, h / 455) * layer.scale; g.translate(w / 2, h - 22 * k); g.scale(k * 1.08, k * 1.08); }
+      g.translate(w / 2 - (p.hipX + Math.sin(p.lean) * 90) * k * 0.7, h * 0.8 + (296 - p.hipY * 0.85 + p.jump * 0.7 - p.bow * 60) * k); g.scale(k, k); }
+    else { const k = Math.min(w / 264, h / 490) * layer.scale; g.translate(w / 2, h - 20 * k); g.scale(k, k); }
     this.figure(g, layer, beat, energy);
     g.restore();
   }

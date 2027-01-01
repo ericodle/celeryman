@@ -2,11 +2,8 @@
 
 Ask the computer for dance sequences, in the spirit of the *Tim and Eric Awesome
 Show, Great Job!* sketch. The dancers, music and artwork are original.
-Everything runs on this machine; no speech or video leaves it.
-
-    ./setup.sh     # once: installs the voice and speech recognition (needs python3-venv, git, cmake, g++, curl)
-    ln -s "$PWD/celeryman" ~/.local/bin/celeryman   # once: makes the command available
-    celeryman      # starts it; --port and --no-window are optional
+Everything runs on this machine; no speech or video leaves it. To install it, see
+[Setup](#setup).
 
 It opens full screen in a window of its own (F11 leaves full screen, **Quit**
 closes it), and closing the window quits the program. No browser is needed. If
@@ -36,6 +33,34 @@ font is Jersey 10, under the license in `web/fonts/OFL.txt`.
   least 2 processor cores. A microphone is optional.
 - For setup: python3-venv, git, cmake, g++, curl and an internet connection.
   After that it works offline.
+
+## Setup
+
+On Debian or Ubuntu, install the tools that setup needs:
+
+    sudo apt update
+    sudo apt install git python3-venv cmake g++ curl
+
+On other distributions, use your own package manager; package names may differ.
+
+Download the program, then install its voice, speech recognition and window.
+This is needed only once, and can take a while:
+
+    git clone https://github.com/ericodle/celeryman.git
+    cd celeryman
+    ./setup.sh
+
+Start it:
+
+    ./celeryman
+
+`--port` and `--no-window` are optional. To start it from any folder by typing
+`celeryman`, run this once from inside the project folder:
+
+    mkdir -p ~/.local/bin
+    ln -s "$PWD/celeryman" ~/.local/bin/celeryman
+
+If the command is not found, log out and back in.
 
 ## Things to say out loud
 
