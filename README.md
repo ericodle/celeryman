@@ -1,61 +1,33 @@
-# Celery Man
+# Celeryman, the repository
 
-Ask the computer for dance sequences, in the spirit of the *Tim and Eric Awesome
-Show, Great Job!* sketch. The dancers, music and artwork are original.
-Everything runs on this machine; no speech or video leaves it.
+This repository offers a free linux implementation of the famous *Tim and Eric Awesome
+Show, Great Job!* sketch with the same name. The dancers, music and artwork are original creations.
 
-## Why this repository exists
+## Celeryman, the tutorial
 
-It is practice for people new to software development. The dancing is the reward;
-the skill is **getting a program from its source code and building it yourself**.
+This repo serves as a tutorial for people new to software development.
+Can you **get a program to run from its source code and build it yourself**?
 
-Every program you use was written by people, and somewhere its source code exists.
-Software you buy or download ready to run usually leaves that code out: you get
-the *compiled* result, a binary file made for the computer rather than for
-readers. But it began as a folder of source code like this one.
+Software is written in some programming language (source code), but the software 
+you buy or download usually leaves that code out. Instead of giving you their 
+full work, they give you a *compiled* binary file made for the computer rather than for human
+readers.
 
-The classic way to install a program is to download its source and build it. Today
+The classic way to install a program is to download its source and build it. Today,
 that usually means cloning a Git repository, often from GitHub, and building from
-there. [Setup](#setup) walks you through it on Linux, including the part that
-trips up most people: software depends on other software, and the versions have to
-fit together.
+there.
 
-## The program
+## Celeryman, the requirements
 
-It opens full screen in a window of its own (F11 leaves full screen, **Quit**
-closes it), and closing the window quits the program. No browser is needed. If
-the window can't open, it tries Chrome, Chromium or Brave, then the default
-browser, which may mute the opening question. Its data is kept in
-`~/.local/share/celeryman`.
-
-It first asks your name, and uses it from then on. The line under the terminal
-suggests what to say next. Type it exactly as shown, including capitals and
-punctuation, or click **Mic off** to speak instead. Speech is more relaxed: you
-can use your own words, and ask for things that are not suggested. Windows can
-be dragged and closed.
-
-The interface is modeled on the sketch's Cinco Identity Generator 2.5. The voice
-blends Kokoro's stock "Onyx" and "Michael"; without it the program falls back to
-the system's robotic `libespeak-ng`. To try another, change `CAST` in
-`server.py`.
-
-This is a fan project, not affiliated with the show or Adult Swim. The terminal
-font is Jersey 10, under the license in `web/fonts/OFL.txt`.
-
-## Requirements
-
-- Linux with a desktop, on a 64-bit Intel or AMD computer. Tested on Debian 13
-  with Python 3.13. No GPU is needed.
+- Linux machine with Python 3.13 installed. No GPU is needed.
 - About 2 GB of free disk space, 4 GB of memory (8 GB is comfortable) and at
   least 2 processor cores. A microphone is optional.
 - Python 3.12, 3.13 or 3.14. [Dependency hell](#dependency-hell) explains why.
 - For setup: python3-venv, git, cmake, make, g++, curl and an internet connection.
-  After that it works offline.
 
-## Setup
+## Celeryman, the setup
 
-You probably don't have everything this program needs yet. That is normal, and
-finding out what is missing is part of the exercise.
+You probably don't have everything this program needs yet. That is normal.
 
 ### 1. See what you have
 
@@ -100,50 +72,32 @@ internet, and this one is short.
 
     ./setup.sh
 
-This is needed only once, and can take a while. Everything it makes goes into
-`vendor/`. It does three different things:
-
-- **Builds from source:** downloads the C++ code of whisper.cpp, the speech
-  recognizer, and compiles it on your computer.
+- **Builds from source:** downloads the C++ code of whisper.cpp, (speech
+  recognizer) and compiles it on your computer.
 - **Installs ready-made packages:** downloads the Python packages listed in
-  `requirements.txt`. Somebody else already built these from their source.
-- **Downloads data:** the voice and speech models. These are not code.
-
-It first checks for the tools above and a suitable Python, and lists anything
-missing before it changes anything. If it stops later with an error, read the last few lines first; they usually name what
-is missing. Fix that and run it again. Finished downloads are kept.
+  `requirements.txt`. Somebody else already built these from their source code.
+- **Downloads data:** the voice and speech models.
 
 ### 5. Run it
 
     ./celeryman
 
-`--port` and `--no-window` are optional. To start it from any folder by typing
-`celeryman`, run this once from inside the project folder:
+To start it from any folder by typing `celeryman`, run this once from inside the project folder:
 
     mkdir -p ~/.local/bin
     ln -s "$PWD/celeryman" ~/.local/bin/celeryman
 
 If the command is not found, log out and back in.
-
-### 6. Compare source code with a compiled program
-
-    head vendor/whisper.cpp/examples/cli/cli.cpp
-    head -c 300 vendor/whisper.cpp/build/bin/whisper-cli | od -c
-
-The first is what people wrote. The second is what the compiler made from it, and
-is all you would get from a program that ships without its source.
-
-Python and JavaScript, which the rest of Celery Man is written in, skip this step:
-another program reads their source and runs it directly.
+If you skip pinning to /.local/bin, then you have to go into /home/wherever-you-cloned-the-celeryman-repository/
+to run it.
 
 ## Dependency hell
 
-Programs are built on other programs, which are built on others. Celery Man needs
+Programs are built on other programs. Celeryman needs
 just two Python packages, `kokoro-onnx` for the voice and `pyside6-webengine` for
-the window. Those bring in 15 more.
+the window.
 
-Each one states which versions of the others it accepts, and every rule has to
-hold at once. In this project:
+In this project:
 
 | Package | Accepts |
 | --- | --- |
@@ -154,21 +108,13 @@ hold at once. In this project:
 Only Python 3.12, 3.13 and 3.14 satisfy them all. When no version fits every rule,
 or fixing one package breaks another, you are in *dependency hell*.
 
-To see a conflict safely, ask for an old `numpy` next to the voice package.
-`--dry-run` means nothing is installed:
-
-    vendor/voice-env/bin/pip install --dry-run "numpy==2.0.0" "kokoro-onnx==0.7.0"
-
 This project stays out of trouble in three ways, all common practice:
 
-- **Exact versions.** `requirements.txt` names one version of every package, a
-  combination known to work, and `setup.sh` does the same for whisper.cpp.
+- **Exact versions.** `requirements.txt` names one version of every package in a combination known to work together.
 - **Checksums.** The long `sha256` codes are fingerprints. If a download differs
   from the one that was tested, setup stops.
 - **Isolation.** The packages live in `vendor/voice-env`, a *virtual environment*,
   so they can't clash with other programs on your computer.
-
-To start over, delete `vendor/` and run `./setup.sh` again.
 
 ## Things to say out loud
 
@@ -195,7 +141,7 @@ Film yourself dancing, full body, in front of a green screen. Then:
     ffmpeg -i me.mp4 -an -vf "chromakey=0x00ff00:0.2:0.08,scale=-2:720,format=yuva420p" \
       -c:v libvpx-vp9 -b:v 2M web/custom/my-name.webm
 
-Reload and say "load up My Name" out loud. The file name is the sequence name. Crop the
+Reload and say "load up [My Name]" out loud. The file name is the sequence name. Crop the
 video so your feet are at the bottom edge. Spin and Flarhgunnstow move the whole
 picture; moves that need a posable body, such as hat wobble, have no effect.
 
